@@ -1,0 +1,3 @@
+Coloca aquí las imágenes de fondo (capas parallax) de tus stages.
+Ejemplo: jungle_sky.png, jungle_mid.png, jungle_ground.png
+Luego enlázalas en app/src/main/assets/config/stages.json.
