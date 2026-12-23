@@ -7,7 +7,9 @@ data class FrameRect(
     val x: Int,
     val y: Int,
     val w: Int,
-    val h: Int
+    val h: Int,
+    val ox: Int = 0,
+    val oy: Int = 0
 ) {
     fun toRect(): Rect = Rect(x, y, x + w, y + h)
 }
@@ -31,6 +33,10 @@ data class CharacterConfig(
     val renderWidth: Float,
     val renderHeight: Float,
     val twoPartSprite: Boolean,
+    val pixelScale: Float = 0f,
+    val waistRatio: Float = 0.56f,
+    val torsoOffsetX: Float = 0f,
+    val torsoOffsetY: Float = 0f,
     val selectPortrait: String,
     val spriteSheet: String,
     val animations: Map<String, AnimationDef>
@@ -50,6 +56,7 @@ data class EnemyConfig(
     val scoreValue: Int,
     val renderWidth: Float,
     val renderHeight: Float,
+    val pixelScale: Float = 0f,
     val spriteFacesLeft: Boolean,
     val isFlying: Boolean,
     val flyHeight: Float,
@@ -84,6 +91,7 @@ data class StageConfig(
     val subtitle: String,
     val length: Float,
     val groundY: Float,
+    val groundRow: Int = -1,
     val skyColor: Int,
     val midColor: Int,
     val groundColor: Int,
@@ -111,6 +119,7 @@ data class MetalSlugConfig(
     val cannonRateMs: Long,
     val renderWidth: Float,
     val renderHeight: Float,
+    val pixelScale: Float = 0f,
     val inBadge: FrameRect?,
     val outBadge: FrameRect?,
     val animations: Map<String, AnimationDef>
@@ -121,6 +130,7 @@ data class PrisonerConfig(
     val hudIcon: String,
     val renderWidth: Float,
     val renderHeight: Float,
+    val pixelScale: Float = 0f,
     val scoreReward: Int,
     val hpReward: Int,
     val grenadeReward: Int,
