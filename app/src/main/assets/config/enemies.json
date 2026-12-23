@@ -21,10 +21,10 @@
       "bulletType": "bullet",
       "spriteSheet": "sprites/enemies/e-soldier00.png",
       "animations": {
-        "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 46, "h": 62 }, { "x": 46, "y": 0, "w": 48, "h": 62 } ] },
-        "run":   { "fps": 11, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 46, "h": 62 }, { "x": 46, "y": 0, "w": 48, "h": 62 }, { "x": 94, "y": 0, "w": 44, "h": 62 }, { "x": 138, "y": 0, "w": 48, "h": 62 }, { "x": 186, "y": 0, "w": 48, "h": 62 } ] },
-        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 456, "y": 392, "w": 56, "h": 62 }, { "x": 464, "y": 466, "w": 56, "h": 64 } ] },
-        "death": { "fps": 10, "loop": false, "frames": [ { "x": 324, "y": 64, "w": 72, "h": 64 }, { "x": 160, "y": 452, "w": 68, "h": 34 } ] }
+        "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 40, "h": 62 }, { "x": 46, "y": 0, "w": 46, "h": 62 } ] },
+        "run":   { "fps": 11, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 40, "h": 62 }, { "x": 46, "y": 0, "w": 46, "h": 62 }, { "x": 94, "y": 0, "w": 42, "h": 62 }, { "x": 138, "y": 0, "w": 40, "h": 62 }, { "x": 186, "y": 0, "w": 42, "h": 62 } ] },
+        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 456, "y": 402, "w": 56, "h": 52 }, { "x": 466, "y": 466, "w": 54, "h": 64 } ] },
+        "death": { "fps": 10, "loop": false, "frames": [ { "x": 328, "y": 64, "w": 68, "h": 64 }, { "x": 160, "y": 452, "w": 68, "h": 34 } ] }
       }
     },
     {
@@ -50,8 +50,8 @@
       "animations": {
         "idle":  { "fps": 5, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 72, "h": 60 } ] },
         "run":   { "fps": 5, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 72, "h": 60 } ] },
-        "shoot": { "fps": 8, "loop": false, "frames": [ { "x": 72, "y": 0, "w": 76, "h": 62 }, { "x": 0, "y": 60, "w": 76, "h": 60 }, { "x": 76, "y": 64, "w": 76, "h": 60 } ] },
-        "death": { "fps": 6, "loop": false, "frames": [ { "x": 76, "y": 178, "w": 52, "h": 44 } ] }
+        "shoot": { "fps": 8, "loop": false, "frames": [ { "x": 72, "y": 0, "w": 76, "h": 62 }, { "x": 0, "y": 60, "w": 76, "h": 60 }, { "x": 80, "y": 64, "w": 72, "h": 60 } ] },
+        "death": { "fps": 6, "loop": false, "frames": [ { "x": 76, "y": 178, "w": 46, "h": 44 } ] }
       }
     },
     {
@@ -76,8 +76,8 @@
       "spriteSheet": "sprites/enemies/e-bazooka.png",
       "animations": {
         "idle":  { "fps": 5,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 72, "h": 64 } ] },
-        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 72, "h": 64 }, { "x": 82, "y": 0, "w": 72, "h": 64 }, { "x": 164, "y": 0, "w": 72, "h": 64 }, { "x": 244, "y": 0, "w": 74, "h": 64 }, { "x": 324, "y": 0, "w": 72, "h": 64 } ] },
-        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 184, "y": 146, "w": 84, "h": 66 }, { "x": 74, "y": 80, "w": 84, "h": 66 } ] },
+        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 72, "h": 64 }, { "x": 82, "y": 2, "w": 72, "h": 62 }, { "x": 164, "y": 4, "w": 72, "h": 60 }, { "x": 246, "y": 0, "w": 72, "h": 64 }, { "x": 324, "y": 0, "w": 72, "h": 64 } ] },
+        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 184, "y": 152, "w": 82, "h": 60 }, { "x": 74, "y": 80, "w": 84, "h": 66 } ] },
         "death": { "fps": 6,  "loop": false, "frames": [ { "x": 76, "y": 158, "w": 96, "h": 42 } ] }
       }
     },
@@ -102,10 +102,10 @@
       "bulletType": "acid",
       "spriteSheet": "sprites/enemies/e-monster.png",
       "animations": {
-        "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 98, "h": 54 }, { "x": 0, "y": 60, "w": 98, "h": 52 } ] },
-        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 98, "h": 54 }, { "x": 0, "y": 60, "w": 98, "h": 52 }, { "x": 0, "y": 116, "w": 98, "h": 50 }, { "x": 0, "y": 168, "w": 98, "h": 48 } ] },
-        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 318, "y": 90, "w": 92, "h": 80 }, { "x": 388, "y": 190, "w": 92, "h": 82 } ] },
-        "death": { "fps": 8,  "loop": false, "frames": [ { "x": 496, "y": 292, "w": 104, "h": 44 }, { "x": 496, "y": 334, "w": 104, "h": 36 } ] }
+        "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 98, "h": 54 }, { "x": 0, "y": 60, "w": 98, "h": 48 } ] },
+        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 98, "h": 54 }, { "x": 0, "y": 60, "w": 98, "h": 48 }, { "x": 0, "y": 116, "w": 98, "h": 50 }, { "x": 0, "y": 168, "w": 98, "h": 48 } ] },
+        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 318, "y": 90, "w": 92, "h": 80 }, { "x": 388, "y": 190, "w": 90, "h": 82 } ] },
+        "death": { "fps": 8,  "loop": false, "frames": [ { "x": 496, "y": 292, "w": 104, "h": 44 }, { "x": 496, "y": 334, "w": 104, "h": 24 } ] }
       }
     },
     {
@@ -130,9 +130,9 @@
       "spriteSheet": "sprites/enemies/e-car.png",
       "animations": {
         "idle":  { "fps": 6, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 122, "h": 116 } ] },
-        "run":   { "fps": 8, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 122, "h": 116 }, { "x": 0, "y": 118, "w": 122, "h": 114 } ] },
+        "run":   { "fps": 8, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 122, "h": 116 }, { "x": 0, "y": 118, "w": 122, "h": 108 } ] },
         "shoot": { "fps": 8, "loop": false, "frames": [ { "x": 124, "y": 116, "w": 120, "h": 104 } ] },
-        "death": { "fps": 6, "loop": false, "frames": [ { "x": 126, "y": 0, "w": 104, "h": 114 } ] }
+        "death": { "fps": 6, "loop": false, "frames": [ { "x": 126, "y": 0, "w": 104, "h": 112 } ] }
       }
     },
     {
@@ -156,10 +156,10 @@
       "bulletType": "rocket",
       "spriteSheet": "sprites/enemies/e-heli.png",
       "animations": {
-        "idle":  { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 178, "h": 114 }, { "x": 180, "y": 0, "w": 180, "h": 118 }, { "x": 360, "y": 0, "w": 182, "h": 120 } ] },
-        "run":   { "fps": 12, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 178, "h": 114 }, { "x": 180, "y": 0, "w": 180, "h": 118 }, { "x": 360, "y": 0, "w": 182, "h": 120 } ] },
-        "shoot": { "fps": 12, "loop": false, "frames": [ { "x": 360, "y": 0, "w": 182, "h": 120 } ] },
-        "death": { "fps": 8,  "loop": false, "frames": [ { "x": 180, "y": 0, "w": 180, "h": 118 } ] }
+        "idle":  { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 178, "h": 114 }, { "x": 180, "y": 0, "w": 176, "h": 118 }, { "x": 360, "y": 0, "w": 174, "h": 120 } ] },
+        "run":   { "fps": 12, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 178, "h": 114 }, { "x": 180, "y": 0, "w": 176, "h": 118 }, { "x": 360, "y": 0, "w": 174, "h": 120 } ] },
+        "shoot": { "fps": 12, "loop": false, "frames": [ { "x": 360, "y": 0, "w": 174, "h": 120 } ] },
+        "death": { "fps": 8,  "loop": false, "frames": [ { "x": 180, "y": 0, "w": 176, "h": 118 } ] }
       }
     },
     {
@@ -184,8 +184,8 @@
       "spriteSheet": "sprites/enemies/e-tank00.png",
       "animations": {
         "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 142, "h": 110 } ] },
-        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 142, "h": 110 }, { "x": 142, "y": 0, "w": 142, "h": 110 }, { "x": 284, "y": 0, "w": 142, "h": 110 }, { "x": 426, "y": 0, "w": 144, "h": 110 } ] },
-        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 426, "y": 0, "w": 144, "h": 110 }, { "x": 0, "y": 0, "w": 142, "h": 110 } ] },
+        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 142, "h": 110 }, { "x": 142, "y": 0, "w": 142, "h": 110 }, { "x": 286, "y": 0, "w": 140, "h": 110 }, { "x": 430, "y": 0, "w": 140, "h": 110 } ] },
+        "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 430, "y": 0, "w": 140, "h": 110 }, { "x": 0, "y": 0, "w": 142, "h": 110 } ] },
         "death": { "fps": 6,  "loop": false, "frames": [ { "x": 0, "y": 112, "w": 134, "h": 110 } ] }
       }
     },
@@ -210,10 +210,10 @@
       "bulletType": "rocket",
       "spriteSheet": "sprites/enemies/e-tank01.png",
       "animations": {
-        "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 124, "h": 62 } ] },
-        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 124, "h": 62 }, { "x": 124, "y": 0, "w": 124, "h": 62 }, { "x": 248, "y": 0, "w": 124, "h": 62 } ] },
+        "idle":  { "fps": 6,  "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 122, "h": 60 } ] },
+        "run":   { "fps": 10, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 122, "h": 60 }, { "x": 124, "y": 0, "w": 122, "h": 60 }, { "x": 248, "y": 0, "w": 122, "h": 60 } ] },
         "shoot": { "fps": 10, "loop": false, "frames": [ { "x": 0, "y": 62, "w": 124, "h": 62 }, { "x": 124, "y": 62, "w": 124, "h": 62 } ] },
-        "death": { "fps": 6,  "loop": false, "frames": [ { "x": 248, "y": 62, "w": 124, "h": 62 } ] }
+        "death": { "fps": 6,  "loop": false, "frames": [ { "x": 248, "y": 62, "w": 122, "h": 62 } ] }
       }
     },
     {
@@ -240,7 +240,7 @@
         "idle":  { "fps": 6, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 544, "h": 242 } ] },
         "run":   { "fps": 6, "loop": true,  "frames": [ { "x": 0, "y": 0, "w": 544, "h": 242 } ] },
         "shoot": { "fps": 8, "loop": false, "frames": [ { "x": 0, "y": 0, "w": 544, "h": 242 } ] },
-        "death": { "fps": 6, "loop": false, "frames": [ { "x": 0, "y": 244, "w": 272, "h": 242 } ] }
+        "death": { "fps": 6, "loop": false, "frames": [ { "x": 0, "y": 244, "w": 272, "h": 236 } ] }
       }
     },
     {
@@ -291,10 +291,10 @@
       "bulletType": "energy",
       "spriteSheet": "sprites/stages/stage6-boss01.png",
       "animations": {
-        "idle":  { "fps": 6, "loop": true,  "frames": [ { "x": 128, "y": 128, "w": 164, "h": 180 }, { "x": 292, "y": 128, "w": 150, "h": 180 }, { "x": 434, "y": 128, "w": 150, "h": 180 } ] },
+        "idle":  { "fps": 6, "loop": true,  "frames": [ { "x": 128, "y": 128, "w": 164, "h": 180 }, { "x": 292, "y": 128, "w": 150, "h": 180 }, { "x": 434, "y": 128, "w": 150, "h": 176 } ] },
         "run":   { "fps": 6, "loop": true,  "frames": [ { "x": 128, "y": 128, "w": 164, "h": 180 }, { "x": 292, "y": 128, "w": 150, "h": 180 } ] },
-        "shoot": { "fps": 8, "loop": false, "frames": [ { "x": 434, "y": 128, "w": 150, "h": 180 }, { "x": 128, "y": 310, "w": 164, "h": 180 } ] },
-        "death": { "fps": 6, "loop": false, "frames": [ { "x": 128, "y": 310, "w": 164, "h": 180 } ] }
+        "shoot": { "fps": 8, "loop": false, "frames": [ { "x": 434, "y": 128, "w": 150, "h": 176 }, { "x": 128, "y": 310, "w": 164, "h": 168 } ] },
+        "death": { "fps": 6, "loop": false, "frames": [ { "x": 128, "y": 310, "w": 164, "h": 168 } ] }
       }
     }
   ]
