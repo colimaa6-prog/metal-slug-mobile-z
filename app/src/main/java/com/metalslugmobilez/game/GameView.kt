@@ -60,7 +60,12 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private val spriteManager = SpriteManager(context)
     private val tileMapRenderer = TileMapRenderer(context, spriteManager)
     private val soundManager = SoundManager(context)
-    private val touchControls = TouchControls(VIRTUAL_W, VIRTUAL_H)
+    private val touchControls = TouchControls(VIRTUAL_W, VIRTUAL_H, spriteManager)
+
+    // Uniform 1:1 viewport transform (prevents horizontal stretching on wide phones)
+    private var viewportScale = 1f
+    private var viewportOffsetX = 0f
+    private var viewportOffsetY = 0f
 
     private val characters: List<CharacterConfig> = configLoader.loadCharacters()
     private val enemiesCatalog: Map<String, EnemyConfig> = configLoader.loadEnemies()
@@ -91,6 +96,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private var missionTimeSec = 0f
     private var currentAreaIndex = 0
     private var activeAreaLength = 6400f
+    private var activeGroundY = 486f
     private var areaBannerText = ""
     private var areaBannerTimer = 0f
 
@@ -167,7 +173,17 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         resume()
     }
 
-    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+        updateViewport(width.toFloat(), height.toFloat())
+    }
+
+    private fun updateViewport(screenW: Float, screenH: Float) {
+        if (screenW <= 0f || screenH <= 0f) return
+        val scale = min(screenW / VIRTUAL_W, screenH / VIRTUAL_H)
+        viewportScale = scale
+        viewportOffsetX = (screenW - VIRTUAL_W * scale) * 0.5f
+        viewportOffsetY = (screenH - VIRTUAL_H * scale) * 0.5f
+    }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         pause()
@@ -247,13 +263,21 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         floatingTexts.clear()
         cameraX = 0f
 
+        // Compute exact pixel length and ground alignment from the decoded tilemap
+        val mapPath = activeStage.tileMaps.getOrNull(areaIndex) ?: ""
+        activeGroundY = if (activeStage.groundRow > 0) {
+            tileMapRenderer.getRowY(mapPath, activeStage.groundRow, VIRTUAL_H) ?: activeStage.groundY
+        } else {
+            activeStage.groundY
+        }
+
         player.x = 100f
-        player.y = activeStage.groundY
+        player.y = activeGroundY
         player.vx = 0f
         player.vy = 0f
         if (carriedSlug != null && !carriedSlug.destroyed) {
             carriedSlug.x = 90f
-            carriedSlug.y = activeStage.groundY
+            carriedSlug.y = activeGroundY
             carriedSlug.vx = 0f
             carriedSlug.vy = 0f
             slugs.add(carriedSlug)
@@ -268,11 +292,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             }
             // Spawn a fresh Metal Slug in the Boss Arena if player isn't already riding one
             if (carriedSlug == null) {
-                slugs.add(MetalSlugEntity(specials.metalSlug, 210f, activeStage.groundY))
+                slugs.add(MetalSlugEntity(specials.metalSlug, 210f, activeGroundY))
             }
             val bossCfg = enemiesCatalog[activeStage.bossId]
             if (bossCfg != null) {
-                val baseY = if (bossCfg.isFlying) activeStage.groundY - bossCfg.flyHeight else activeStage.groundY
+                val baseY = if (bossCfg.isFlying) activeGroundY - bossCfg.flyHeight else activeGroundY
                 val bossX = (VIRTUAL_W - bossCfg.renderWidth - 36f).coerceAtLeast(520f)
                 enemies.add(
                     EnemyEntity(
@@ -286,15 +310,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 )
             }
         } else {
-            // Compute exact pixel length from the decoded tilemap (169 active cols * tileDrawSize)
-            val mapPath = activeStage.tileMaps.getOrNull(areaIndex) ?: ""
-            val mapData = tileMapRenderer.loadMap(mapPath)
-            val tileDrawSize = VIRTUAL_H / 14f
-            activeAreaLength = if (mapData != null) {
-                ((mapData.widthTiles - 2).coerceAtLeast(24) * tileDrawSize)
-            } else {
-                activeStage.length
-            }
+            activeAreaLength = tileMapRenderer.getAreaPixelLength(mapPath, VIRTUAL_H) ?: activeStage.length
 
             areaBannerText = "AREA ${areaIndex + 1} / ${totalAreas - 1}"
             areaBannerTimer = 2.0f
@@ -305,21 +321,21 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             if (carriedSlug == null) {
                 for (slugX in activeStage.slugSpawns) {
                     if (slugX < activeAreaLength - 300f) {
-                        slugs.add(MetalSlugEntity(specials.metalSlug, slugX, activeStage.groundY))
+                        slugs.add(MetalSlugEntity(specials.metalSlug, slugX, activeGroundY))
                     }
                 }
             }
 
             for (powX in activeStage.powSpawns) {
                 if (powX < activeAreaLength - 200f) {
-                    prisoners.add(PrisonerEntity(specials.prisoner, powX, activeStage.groundY))
+                    prisoners.add(PrisonerEntity(specials.prisoner, powX, activeGroundY))
                 }
             }
 
             for (spawn in activeStage.spawns) {
                 if (spawn.x >= activeAreaLength - 180f) continue
                 val cfg = enemiesCatalog[spawn.enemyId] ?: continue
-                val baseY = if (cfg.isFlying) activeStage.groundY - cfg.flyHeight else activeStage.groundY
+                val baseY = if (cfg.isFlying) activeGroundY - cfg.flyHeight else activeGroundY
                 enemies.add(
                     EnemyEntity(
                         config = cfg,
@@ -338,15 +354,16 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         val sw = width.toFloat()
         val sh = height.toFloat()
         if (sw <= 0f || sh <= 0f) return true
+        updateViewport(sw, sh)
 
         if (state == ScreenState.PLAYING) {
-            touchControls.handleTouchEvent(event, sw, sh)
+            touchControls.handleTouchEvent(event, viewportOffsetX, viewportOffsetY, viewportScale)
             return true
         }
 
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            val vx = event.x * VIRTUAL_W / sw
-            val vy = event.y * VIRTUAL_H / sh
+            val vx = (event.x - viewportOffsetX) / viewportScale
+            val vy = (event.y - viewportOffsetY) / viewportScale
             handleMenuTap(vx, vy)
         }
         return true
@@ -534,8 +551,8 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             slug.vy += GRAVITY * dt
             slug.x = (slug.x + slug.vx * dt).coerceIn(0f, activeAreaLength - slug.config.renderWidth)
             slug.y += slug.vy * dt
-            if (slug.y >= activeStage.groundY) {
-                slug.y = activeStage.groundY
+            if (slug.y >= activeGroundY) {
+                slug.y = activeGroundY
                 slug.vy = 0f
                 slug.onGround = true
             }
@@ -629,8 +646,8 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             }
         }
 
-        if (player.y >= activeStage.groundY) {
-            player.y = activeStage.groundY
+        if (player.y >= activeGroundY) {
+            player.y = activeGroundY
             player.vy = 0f
             player.onGround = true
         }
@@ -820,8 +837,8 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             if (item.collected) continue
             item.vy += GRAVITY * 0.7f * dt
             item.y += item.vy * dt
-            if (item.y >= activeStage.groundY) {
-                item.y = activeStage.groundY
+            if (item.y >= activeGroundY) {
+                item.y = activeGroundY
                 item.vy = 0f
             }
             if (RectF.intersects(pBox, item.getRect())) {
@@ -1038,9 +1055,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             b.y += b.vy * dt
             b.lifeSec -= dt
 
-            if (b.lifeSec <= 0f || b.x < cameraX - 120f || b.x > cameraX + VIRTUAL_W + 120f || b.y < -80f || b.y > activeStage.groundY + 20f) {
-                if (b.bulletType == "mortar" && b.y >= activeStage.groundY) {
-                    explosions.add(Explosion(b.x, activeStage.groundY, 58f, isBig = false))
+            if (b.lifeSec <= 0f || b.x < cameraX - 120f || b.x > cameraX + VIRTUAL_W + 120f || b.y < -80f || b.y > activeGroundY + 20f) {
+                if (b.bulletType == "mortar" && b.y >= activeGroundY) {
+                    explosions.add(Explosion(b.x, activeGroundY, 58f, isBig = false))
                 }
                 iter.remove()
                 continue
@@ -1103,8 +1120,8 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             g.fuseSec -= dt
 
             var explode = g.fuseSec <= 0f
-            if (g.y >= activeStage.groundY) {
-                g.y = activeStage.groundY
+            if (g.y >= activeGroundY) {
+                g.y = activeGroundY
                 explode = true
             }
 
@@ -1195,10 +1212,14 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private fun render() {
         val canvas = holder.lockCanvas() ?: return
         try {
-            val scaleX = canvas.width / VIRTUAL_W
-            val scaleY = canvas.height / VIRTUAL_H
+            updateViewport(canvas.width.toFloat(), canvas.height.toFloat())
+            bgPaint.color = Color.parseColor("#0B0E14")
+            canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), bgPaint)
+
             canvas.save()
-            canvas.scale(scaleX, scaleY)
+            canvas.translate(viewportOffsetX, viewportOffsetY)
+            canvas.scale(viewportScale, viewportScale)
+            canvas.clipRect(0f, 0f, VIRTUAL_W, VIRTUAL_H)
 
             when (state) {
                 ScreenState.MAIN_MENU -> drawMainMenu(canvas)
@@ -1351,8 +1372,14 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 else -> "flee"
             }
             val anim = pow.config.animations[animKey]
+            val powScale = spriteManager.computeReferenceScale(
+                pow.config.animations["tied"] ?: anim,
+                pow.config.renderWidth,
+                pow.config.renderHeight,
+                pow.config.pixelScale
+            )
             val drew = spriteManager.drawAnimationFrameFitBottom(
-                canvas, pow.config.spriteSheet, anim, pow.animTime, drawRect, facingRight = true
+                canvas, pow.config.spriteSheet, anim, pow.animTime, drawRect, facingRight = true, fixedPixelScale = powScale
             )
             if (!drew) {
                 rectPaint.color = Color.YELLOW
@@ -1374,8 +1401,14 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             drawRect.offset(-cameraX, 0f)
             if (drawRect.right < -80f || drawRect.left > VIRTUAL_W + 80f) continue
             val anim = slug.config.animations[slug.currentAnim] ?: slug.config.animations["idle"]
+            val slugScale = spriteManager.computeReferenceScale(
+                slug.config.animations["idle"] ?: anim,
+                slug.config.renderWidth,
+                slug.config.renderHeight,
+                slug.config.pixelScale
+            )
             val drew = spriteManager.drawAnimationFrameFitBottom(
-                canvas, slug.config.spriteSheet, anim, slug.animTime, drawRect, slug.facingRight
+                canvas, slug.config.spriteSheet, anim, slug.animTime, drawRect, slug.facingRight, fixedPixelScale = slugScale
             )
             if (!drew) {
                 rectPaint.color = Color.LTGRAY
@@ -1405,8 +1438,14 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
             val anim = enemy.config.animations[enemy.currentAnim] ?: enemy.config.animations["idle"]
             val flipForDraw = if (enemy.config.spriteFacesLeft) !enemy.facingRight else enemy.facingRight
+            val enemyScale = spriteManager.computeReferenceScale(
+                enemy.config.animations["idle"] ?: anim,
+                enemy.config.renderWidth,
+                enemy.config.renderHeight,
+                enemy.config.pixelScale
+            )
             val spriteDrawn = spriteManager.drawAnimationFrameFitBottom(
-                canvas, enemy.config.spriteSheet, anim, enemy.animTime, drawRect, flipForDraw
+                canvas, enemy.config.spriteSheet, anim, enemy.animTime, drawRect, flipForDraw, fixedPixelScale = enemyScale
             )
             if (!spriteDrawn) {
                 rectPaint.color = if (enemy.hitFlashTimer > 0f) Color.WHITE else enemy.config.accentColor
@@ -1455,13 +1494,17 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                         centerX = pDraw.centerX(),
                         bottomY = pDraw.bottom,
                         renderHeight = player.config.renderHeight,
-                        facingRight = player.facingRight
+                        facingRight = player.facingRight,
+                        pixelScaleOverride = player.config.pixelScale,
+                        waistRatio = player.config.waistRatio,
+                        torsoOffsetX = player.config.torsoOffsetX,
+                        torsoOffsetY = player.config.torsoOffsetY
                     )
                 } else {
                     val anim = player.config.animations[player.currentAnim]
                         ?: player.config.animations["crouch"]
                         ?: player.config.animations["idle"]
-                    val pixelScale = player.config.renderHeight / 84f
+                    val pixelScale = if (player.config.pixelScale > 0f) player.config.pixelScale else player.config.renderHeight / 84f
                     spriteManager.drawAnimationFrameBottomAnchored(
                         canvas = canvas,
                         assetPath = player.config.spriteSheet,
@@ -1484,6 +1527,19 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                     hb.offset(-cameraX, 0f)
                     debugPaint.color = Color.GREEN
                     canvas.drawRect(hb, debugPaint)
+                    // Foot pivot crosshair (yellow) & waist line (orange) for sprite calibration
+                    debugPaint.color = Color.YELLOW
+                    canvas.drawLine(pDraw.centerX() - 8f, pDraw.bottom, pDraw.centerX() + 8f, pDraw.bottom, debugPaint)
+                    canvas.drawLine(pDraw.centerX(), pDraw.bottom - 8f, pDraw.centerX(), pDraw.bottom + 8f, debugPaint)
+                    if (player.config.twoPartSprite) {
+                        val legsRef = player.config.animations["legs_idle"]?.frames?.firstOrNull()
+                        if (legsRef != null) {
+                            val ps = if (player.config.pixelScale > 0f) player.config.pixelScale else player.config.renderHeight / 84f
+                            val waistY = pDraw.bottom - legsRef.h * ps * player.config.waistRatio
+                            debugPaint.color = Color.rgb(255, 165, 0)
+                            canvas.drawLine(pDraw.left, waistY, pDraw.right, waistY, debugPaint)
+                        }
+                    }
                 }
             }
         }
@@ -1655,9 +1711,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
         if (!drewTileMap) {
             rectPaint.color = activeStage.groundColor
-            canvas.drawRect(0f, activeStage.groundY, VIRTUAL_W, VIRTUAL_H, rectPaint)
+            canvas.drawRect(0f, activeGroundY, VIRTUAL_W, VIRTUAL_H, rectPaint)
             rectPaint.color = Color.argb(90, 0, 0, 0)
-            canvas.drawRect(0f, activeStage.groundY, VIRTUAL_W, activeStage.groundY + 7f, rectPaint)
+            canvas.drawRect(0f, activeGroundY, VIRTUAL_W, activeGroundY + 7f, rectPaint)
         }
     }
 
@@ -1745,17 +1801,19 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         }
 
         if (debugMode) {
+            val activeMapPath = activeStage.tileMaps.getOrNull(currentAreaIndex) ?: ""
+            tileMapRenderer.drawDebugGrid(canvas, activeMapPath, cameraX, VIRTUAL_W, VIRTUAL_H)
             textPaint.textAlign = Paint.Align.LEFT
             textPaint.color = Color.GREEN
             textPaint.textSize = 14f
             canvas.drawText(
-                "DBG | X:${player.x.toInt()} CAM:${cameraX.toInt()} ENEMIES:${enemies.size} ANIM:${player.currentAnim}",
+                "DBG | X:${player.x.toInt()} Y:${player.y.toInt()} CAM:${cameraX.toInt()} SCALE:${"%.2f".format(viewportScale)} ANIM:${player.currentAnim}",
                 16f,
                 122f,
                 textPaint
             )
             debugPaint.color = Color.CYAN
-            canvas.drawLine(0f, activeStage.groundY, VIRTUAL_W, activeStage.groundY, debugPaint)
+            canvas.drawLine(0f, activeGroundY, VIRTUAL_W, activeGroundY, debugPaint)
         }
     }
 
