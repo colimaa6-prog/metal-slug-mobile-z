@@ -3,6 +3,7 @@ package com.metalslugmobilez.game.engine
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -27,6 +28,26 @@ class TileMapRenderer(
     }
     private val srcRect = Rect()
     private val dstRect = RectF()
+    private val gridPaint = Paint().apply {
+        color = Color.argb(95, 0, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = 1f
+    }
+
+    fun getTileDrawSize(map: TileMapData, virtualH: Float): Float {
+        return virtualH / map.heightTiles.coerceAtLeast(1).toFloat()
+    }
+
+    fun getAreaPixelLength(mapAssetPath: String, virtualH: Float): Float? {
+        val map = loadMap(mapAssetPath) ?: return null
+        val tileDrawSize = getTileDrawSize(map, virtualH)
+        return (map.widthTiles - 2).coerceAtLeast(24) * tileDrawSize
+    }
+
+    fun getRowY(mapAssetPath: String, row: Int, virtualH: Float): Float? {
+        val map = loadMap(mapAssetPath) ?: return null
+        return row * getTileDrawSize(map, virtualH)
+    }
 
     fun loadMap(assetPath: String): TileMapData? {
         if (assetPath.isBlank()) return null
@@ -69,7 +90,7 @@ class TileMapRenderer(
         val chip: Bitmap = spriteManager.getBitmap(tileSetAssetPath) ?: return false
 
         val tilesPerRow = (chip.width / 32).coerceAtLeast(1)
-        val tileDrawSize = virtualH / map.heightTiles.toFloat()
+        val tileDrawSize = getTileDrawSize(map, virtualH)
 
         // Skip col 0 (1-tile wrap artifact in source binary) by starting map index at col + 1
         val startCol = floor(cameraX / tileDrawSize).toInt().coerceAtLeast(0)
@@ -114,5 +135,27 @@ class TileMapRenderer(
         srcRect.set(sx, sy, sx + 32, sy + 32)
         dstRect.set(left, top, right, bottom)
         canvas.drawBitmap(chip, srcRect, dstRect, pixelPaint)
+    }
+
+    fun drawDebugGrid(
+        canvas: Canvas,
+        mapAssetPath: String,
+        cameraX: Float,
+        virtualW: Float,
+        virtualH: Float
+    ) {
+        val map = loadMap(mapAssetPath) ?: return
+        val tileDrawSize = getTileDrawSize(map, virtualH)
+        val startCol = floor(cameraX / tileDrawSize).toInt().coerceAtLeast(0)
+        val endCol = ceil((cameraX + virtualW) / tileDrawSize).toInt().coerceAtMost(map.widthTiles - 2)
+
+        for (row in 0..map.heightTiles) {
+            val y = row * tileDrawSize
+            canvas.drawLine(0f, y, virtualW, y, gridPaint)
+        }
+        for (col in startCol..endCol) {
+            val x = col * tileDrawSize - cameraX
+            canvas.drawLine(x, 0f, x, virtualH, gridPaint)
+        }
     }
 }

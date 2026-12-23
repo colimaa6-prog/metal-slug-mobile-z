@@ -38,6 +38,10 @@ class GameConfigLoader(private val context: Context) {
                     renderWidth = obj.optDouble("renderWidth", 64.0).toFloat(),
                     renderHeight = obj.optDouble("renderHeight", 78.0).toFloat(),
                     twoPartSprite = obj.optBoolean("twoPartSprite", false),
+                    pixelScale = obj.optDouble("pixelScale", 0.0).toFloat(),
+                    waistRatio = obj.optDouble("waistRatio", 0.56).toFloat(),
+                    torsoOffsetX = obj.optDouble("torsoOffsetX", 0.0).toFloat(),
+                    torsoOffsetY = obj.optDouble("torsoOffsetY", 0.0).toFloat(),
                     selectPortrait = obj.optString("selectPortrait", ""),
                     spriteSheet = obj.optString("spriteSheet", ""),
                     animations = parseAnimations(obj.optJSONObject("animations"))
@@ -67,6 +71,7 @@ class GameConfigLoader(private val context: Context) {
                 scoreValue = obj.optInt("scoreValue", 100),
                 renderWidth = obj.optDouble("renderWidth", 58.0).toFloat(),
                 renderHeight = obj.optDouble("renderHeight", 72.0).toFloat(),
+                pixelScale = obj.optDouble("pixelScale", 0.0).toFloat(),
                 spriteFacesLeft = obj.optBoolean("spriteFacesLeft", false),
                 isFlying = obj.optBoolean("isFlying", false),
                 flyHeight = obj.optDouble("flyHeight", 0.0).toFloat(),
@@ -167,6 +172,7 @@ class GameConfigLoader(private val context: Context) {
                     subtitle = obj.optString("subtitle", ""),
                     length = obj.optDouble("length", 3200.0).toFloat(),
                     groundY = obj.optDouble("groundY", 440.0).toFloat(),
+                    groundRow = obj.optInt("groundRow", -1),
                     skyColor = parseHexColor(obj.optString("skyColor", "#264653")),
                     midColor = parseHexColor(obj.optString("midColor", "#2A9D8F")),
                     groundColor = parseHexColor(obj.optString("groundColor", "#3E5641")),
@@ -203,6 +209,7 @@ class GameConfigLoader(private val context: Context) {
             cannonRateMs = slugObj.optLong("cannonRateMs", 650L),
             renderWidth = slugObj.optDouble("renderWidth", 134.0).toFloat(),
             renderHeight = slugObj.optDouble("renderHeight", 106.0).toFloat(),
+            pixelScale = slugObj.optDouble("pixelScale", 0.0).toFloat(),
             inBadge = parseFrameRect(slugObj.optJSONObject("inBadge")),
             outBadge = parseFrameRect(slugObj.optJSONObject("outBadge")),
             animations = parseAnimations(slugObj.optJSONObject("animations"))
@@ -213,6 +220,7 @@ class GameConfigLoader(private val context: Context) {
             hudIcon = powObj.optString("hudIcon", ""),
             renderWidth = powObj.optDouble("renderWidth", 58.0).toFloat(),
             renderHeight = powObj.optDouble("renderHeight", 64.0).toFloat(),
+            pixelScale = powObj.optDouble("pixelScale", 0.0).toFloat(),
             scoreReward = powObj.optInt("scoreReward", 500),
             hpReward = powObj.optInt("hpReward", 25),
             grenadeReward = powObj.optInt("grenadeReward", 4),
@@ -248,7 +256,9 @@ class GameConfigLoader(private val context: Context) {
             x = obj.getInt("x"),
             y = obj.getInt("y"),
             w = obj.getInt("w"),
-            h = obj.getInt("h")
+            h = obj.getInt("h"),
+            ox = obj.optInt("ox", 0),
+            oy = obj.optInt("oy", 0)
         )
     }
 
@@ -271,7 +281,9 @@ class GameConfigLoader(private val context: Context) {
                             x = f.getInt("x"),
                             y = f.getInt("y"),
                             w = f.getInt("w"),
-                            h = f.getInt("h")
+                            h = f.getInt("h"),
+                            ox = f.optInt("ox", 0),
+                            oy = f.optInt("oy", 0)
                         )
                     )
                 }
