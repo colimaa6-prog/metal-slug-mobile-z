@@ -10,7 +10,9 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.metalslugmobilez.game.engine.GameConfigLoader
+import com.metalslugmobilez.game.engine.SoundManager
 import com.metalslugmobilez.game.engine.SpriteManager
+import com.metalslugmobilez.game.engine.TileMapRenderer
 import com.metalslugmobilez.game.engine.TouchControls
 import com.metalslugmobilez.game.entity.Bullet
 import com.metalslugmobilez.game.entity.EnemyEntity
@@ -56,6 +58,8 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     private val configLoader = GameConfigLoader(context)
     private val spriteManager = SpriteManager(context)
+    private val tileMapRenderer = TileMapRenderer(context, spriteManager)
+    private val soundManager = SoundManager(context)
     private val touchControls = TouchControls(VIRTUAL_W, VIRTUAL_H)
 
     private val characters: List<CharacterConfig> = configLoader.loadCharacters()
@@ -173,6 +177,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     fun pause() {
         running = false
+        soundManager.pauseBgm()
         try {
             gameThread?.join(500)
         } catch (_: InterruptedException) {
@@ -182,6 +187,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     fun release() {
         pause()
+        soundManager.release()
         spriteManager.clear()
     }
 
@@ -249,6 +255,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             )
         }
         state = ScreenState.PLAYING
+        soundManager.playBgm(activeStage.bgm, loop = true)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -272,15 +279,21 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private fun handleMenuTap(vx: Float, vy: Float) {
         when (state) {
             ScreenState.MAIN_MENU -> {
-                if (startBtn.contains(vx, vy)) state = ScreenState.CHAR_SELECT
+                if (startBtn.contains(vx, vy)) {
+                    soundManager.playSfx("select")
+                    soundManager.playBgm("audio/MSOrg1_BGM_Select.mid", loop = true)
+                    state = ScreenState.CHAR_SELECT
+                }
             }
             ScreenState.CHAR_SELECT -> {
                 if (backBtn.contains(vx, vy)) {
+                    soundManager.playSfx("select")
                     state = ScreenState.MAIN_MENU
                     return
                 }
                 charCards.forEachIndexed { idx, rect ->
                     if (rect.contains(vx, vy)) {
+                        soundManager.playSfx("select")
                         selectedCharIndex = idx
                         state = ScreenState.STAGE_SELECT
                     }
@@ -288,11 +301,13 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             }
             ScreenState.STAGE_SELECT -> {
                 if (backBtn.contains(vx, vy)) {
+                    soundManager.playSfx("select")
                     state = ScreenState.CHAR_SELECT
                     return
                 }
                 stageCards.forEachIndexed { idx, rect ->
                     if (rect.contains(vx, vy)) {
+                        soundManager.playSfx("select")
                         selectedStageIndex = idx
                         startMission()
                     }
@@ -356,6 +371,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                     player.ridingSlug = nearby
                     player.x = nearby.x
                     player.y = nearby.y
+                    soundManager.playSfx("slug_in")
                     floatingTexts.add(FloatingText(nearby.x + 40f, nearby.y - 120f, "METAL SLUG READY!", Color.CYAN))
                 }
             }
@@ -445,6 +461,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             if (touchControls.firing && nowMs - player.lastShotTimeMs >= slug.config.vulcanRateMs) {
                 player.lastShotTimeMs = nowMs
                 slug.shootAnimTimer = 0.14f
+                soundManager.playSfx("hmgun", 0.55f)
                 val hb = slug.getHitbox()
                 val dir = if (slug.facingRight) 1f else -1f
                 val aimUp = touchControls.aimUp
@@ -459,6 +476,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             if (touchControls.consumeBomb() && nowMs - slug.lastCannonTimeMs >= slug.config.cannonRateMs) {
                 slug.lastCannonTimeMs = nowMs
                 slug.shootAnimTimer = 0.28f
+                soundManager.playSfx("cannon")
                 val hb = slug.getHitbox()
                 val dir = if (slug.facingRight) 1f else -1f
                 grenades.add(
@@ -579,6 +597,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
         when (player.weapon) {
             WeaponType.PISTOL -> {
+                soundManager.playSfx("hmgun", 0.45f)
                 bullets.add(
                     Bullet(
                         bx, by,
@@ -592,6 +611,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 )
             }
             WeaponType.HEAVY -> {
+                soundManager.playSfx("hmgun", 0.6f)
                 val spread = ((missionTimeSec * 40f).toInt() % 3 - 1) * 48f
                 bullets.add(
                     Bullet(
@@ -606,6 +626,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 )
             }
             WeaponType.ROCKET -> {
+                soundManager.playSfx("rocket")
                 bullets.add(
                     Bullet(
                         bx, by,
@@ -620,6 +641,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 )
             }
             WeaponType.SHOTGUN -> {
+                soundManager.playSfx("shotgun")
                 bullets.add(
                     Bullet(
                         x = if (aimUp) bx else bx + dir * 28f,
@@ -636,6 +658,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 )
             }
             WeaponType.FLAME -> {
+                soundManager.playSfx("flame")
                 bullets.add(
                     Bullet(
                         bx, by,
@@ -651,6 +674,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 )
             }
             WeaponType.LASER -> {
+                soundManager.playSfx("laser")
                 bullets.add(
                     Bullet(
                         bx, by,
@@ -684,6 +708,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         score += pow.config.scoreReward
         player.hp = (player.hp + pow.config.hpReward).coerceAtMost(player.config.maxHp)
         player.grenades += pow.config.grenadeReward
+        soundManager.playSfx("thank")
 
         // Toss a classic Metal Slug weapon pickup crate!
         val weaponPool = listOf("H", "R", "S", "F", "L")
@@ -747,6 +772,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             player.weaponAmmo = w.defaultAmmo
         }
         score += 200
+        soundManager.playSfx("item")
         floatingTexts.add(FloatingText(item.x, item.y - 56f, "${w.displayName}!", Color.YELLOW))
     }
 
@@ -1047,6 +1073,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             score += enemy.config.scoreValue
             val hb = enemy.getHitbox()
             val isVehicleOrBoss = enemy.config.isBoss || enemy.config.hp >= 110
+            soundManager.playSfx(if (isVehicleOrBoss) "exp_big" else "enemy_die")
             explosions.add(Explosion(hb.centerX(), hb.centerY(), if (enemy.config.isBoss) 165f else if (isVehicleOrBoss) 96f else 66f, isBig = isVehicleOrBoss))
             if (!enemy.config.isBoss && isVehicleOrBoss) {
                 val drop = if (player.ridingSlug != null) "GAS" else "BOMB"
@@ -1236,7 +1263,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 else -> "flee"
             }
             val anim = pow.config.animations[animKey]
-            val drew = spriteManager.drawAnimationFrame(
+            val drew = spriteManager.drawAnimationFrameFitBottom(
                 canvas, pow.config.spriteSheet, anim, pow.animTime, drawRect, facingRight = true
             )
             if (!drew) {
@@ -1259,7 +1286,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             drawRect.offset(-cameraX, 0f)
             if (drawRect.right < -80f || drawRect.left > VIRTUAL_W + 80f) continue
             val anim = slug.config.animations[slug.currentAnim] ?: slug.config.animations["idle"]
-            val drew = spriteManager.drawAnimationFrame(
+            val drew = spriteManager.drawAnimationFrameFitBottom(
                 canvas, slug.config.spriteSheet, anim, slug.animTime, drawRect, slug.facingRight
             )
             if (!drew) {
@@ -1290,7 +1317,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
             val anim = enemy.config.animations[enemy.currentAnim] ?: enemy.config.animations["idle"]
             val flipForDraw = if (enemy.config.spriteFacesLeft) !enemy.facingRight else enemy.facingRight
-            val spriteDrawn = spriteManager.drawAnimationFrame(
+            val spriteDrawn = spriteManager.drawAnimationFrameFitBottom(
                 canvas, enemy.config.spriteSheet, anim, enemy.animTime, drawRect, flipForDraw
             )
             if (!spriteDrawn) {
@@ -1496,21 +1523,32 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             val src = layer.srcRect?.toRect() ?: Rect(0, 0, bmp.width, bmp.height)
             val srcW = src.width().coerceAtLeast(1)
             val srcH = src.height().coerceAtLeast(1)
-            val scale = activeStage.groundY / srcH.toFloat()
+            val scale = VIRTUAL_H / srcH.toFloat()
             val tileW = srcW * scale
             val offset = -((cameraX * layer.scrollFactor) % tileW)
             var x = offset
             while (x < VIRTUAL_W) {
-                canvas.drawBitmap(bmp, src, RectF(x, 0f, x + tileW, activeStage.groundY), pixelPaint)
+                canvas.drawBitmap(bmp, src, RectF(x, 0f, x + tileW, VIRTUAL_H), pixelPaint)
                 x += tileW
             }
         }
 
-        // Crisp ground floor strip
-        rectPaint.color = activeStage.groundColor
-        canvas.drawRect(0f, activeStage.groundY, VIRTUAL_W, VIRTUAL_H, rectPaint)
-        rectPaint.color = Color.argb(90, 0, 0, 0)
-        canvas.drawRect(0f, activeStage.groundY, VIRTUAL_W, activeStage.groundY + 7f, rectPaint)
+        // Render the authentic decoded Metal Slug tilemap (map00 / map100 / map200 + stage*_chip.png)
+        val drewTileMap = tileMapRenderer.draw(
+            canvas = canvas,
+            mapAssetPath = activeStage.tileMap,
+            tileSetAssetPath = activeStage.tileSet,
+            cameraX = cameraX,
+            virtualW = VIRTUAL_W,
+            virtualH = VIRTUAL_H
+        )
+
+        if (!drewTileMap) {
+            rectPaint.color = activeStage.groundColor
+            canvas.drawRect(0f, activeStage.groundY, VIRTUAL_W, VIRTUAL_H, rectPaint)
+            rectPaint.color = Color.argb(90, 0, 0, 0)
+            canvas.drawRect(0f, activeStage.groundY, VIRTUAL_W, activeStage.groundY + 7f, rectPaint)
+        }
     }
 
     private fun drawHud(canvas: Canvas, activeBoss: EnemyEntity?) {

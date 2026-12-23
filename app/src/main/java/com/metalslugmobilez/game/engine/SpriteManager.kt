@@ -108,6 +108,41 @@ class SpriteManager(private val context: Context) {
         return true
     }
 
+    fun drawAnimationFrameFitBottom(
+        canvas: Canvas,
+        assetPath: String,
+        anim: AnimationDef?,
+        animTimeSec: Float,
+        bounds: RectF,
+        facingRight: Boolean
+    ): Boolean {
+        val sheet = getBitmap(assetPath) ?: return false
+        if (anim == null || anim.frames.isEmpty()) return false
+
+        val frameIndex = computeFrameIndex(anim, animTimeSec)
+        val frame = anim.frames[frameIndex]
+        val srcRect = frame.toRect()
+
+        if (srcRect.left < 0 || srcRect.top < 0 ||
+            srcRect.right > sheet.width || srcRect.bottom > sheet.height
+        ) {
+            return false
+        }
+
+        // Preserve exact pixel aspect ratio, anchored at bottom-center of bounds
+        val scale = min(bounds.width() / frame.w.toFloat(), bounds.height() / frame.h.toFloat())
+        val drawW = frame.w * scale
+        val drawH = frame.h * scale
+        val dest = RectF(
+            bounds.centerX() - drawW / 2f,
+            bounds.bottom - drawH,
+            bounds.centerX() + drawW / 2f,
+            bounds.bottom
+        )
+        drawBitmapFlipped(canvas, sheet, srcRect, dest, facingRight)
+        return true
+    }
+
     fun drawAnimationFrameBottomAnchored(
         canvas: Canvas,
         assetPath: String,
@@ -138,6 +173,41 @@ class SpriteManager(private val context: Context) {
             bottomY - drawH,
             centerX + drawW / 2f,
             bottomY
+        )
+        drawBitmapFlipped(canvas, sheet, srcRect, dest, facingRight)
+        return true
+    }
+
+    fun drawAnimationFrameFitBottom(
+        canvas: Canvas,
+        assetPath: String,
+        anim: AnimationDef?,
+        animTimeSec: Float,
+        bounds: RectF,
+        facingRight: Boolean
+    ): Boolean {
+        val sheet = getBitmap(assetPath) ?: return false
+        if (anim == null || anim.frames.isEmpty()) return false
+
+        val frameIndex = computeFrameIndex(anim, animTimeSec)
+        val frame = anim.frames[frameIndex]
+        val srcRect = frame.toRect()
+
+        if (srcRect.left < 0 || srcRect.top < 0 ||
+            srcRect.right > sheet.width || srcRect.bottom > sheet.height
+        ) {
+            return false
+        }
+
+        // Preserve exact pixel aspect ratio, anchored at bottom-center of bounds
+        val scale = min(bounds.width() / frame.w.toFloat(), bounds.height() / frame.h.toFloat())
+        val drawW = frame.w * scale
+        val drawH = frame.h * scale
+        val dest = RectF(
+            bounds.centerX() - drawW / 2f,
+            bounds.bottom - drawH,
+            bounds.centerX() + drawW / 2f,
+            bounds.bottom
         )
         drawBitmapFlipped(canvas, sheet, srcRect, dest, facingRight)
         return true
@@ -186,8 +256,8 @@ class SpriteManager(private val context: Context) {
         }
         val torsoW = torsoFrame.w * pixelScale
         val torsoH = torsoFrame.h * pixelScale
-        val waistY = bottomY - legsH * 0.62f
-        val forwardOffset = if (facingRight) torsoW * 0.08f else -torsoW * 0.08f
+        val waistY = bottomY - legsH * 0.56f
+        val forwardOffset = if (facingRight) torsoW * 0.06f else -torsoW * 0.06f
         val torsoDest = RectF(
             centerX - torsoW / 2f + forwardOffset,
             waistY - torsoH,
