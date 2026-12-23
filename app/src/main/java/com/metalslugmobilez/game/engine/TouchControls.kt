@@ -278,12 +278,8 @@ class TouchControls(
     private fun drawPauseButton(canvas: Canvas) {
         val bmp = spriteManager.getBitmap("sprites/ui/pause.png")
         if (bmp != null) {
-            val isTwoState = bmp.height >= bmp.width * 1.5f
-            if (isTwoState) {
-                srcRect.set(0, 0, bmp.width, bmp.height / 2)
-            } else {
-                srcRect.set(0, 0, bmp.width, bmp.height)
-            }
+            // pause.png is 55x50 (2 vertical states of 55x25: top=normal, bottom=pressed)
+            srcRect.set(0, 0, bmp.width, bmp.height / 2)
             canvas.drawBitmap(bmp, srcRect, pauseBtn, spritePaint)
         } else {
             drawSmallButton(canvas, pauseBtn, "PAUSE", false)

@@ -211,8 +211,8 @@ class SpriteManager(private val context: Context) {
         renderHeight: Float,
         facingRight: Boolean,
         pixelScaleOverride: Float = 0f,
-        waistRatio: Float = 0.56f,
-        torsoOffsetX: Float = 0f,
+        waistRatio: Float = 0.76f,
+        torsoOffsetX: Float = 4f,
         torsoOffsetY: Float = 0f
     ): Boolean {
         val sheet = getBitmap(assetPath) ?: return false
