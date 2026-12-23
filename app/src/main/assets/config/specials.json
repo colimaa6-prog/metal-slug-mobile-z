@@ -6,8 +6,8 @@
     "jumpForce": 560,
     "vulcanRateMs": 95,
     "cannonRateMs": 650,
-    "renderWidth": 134,
-    "renderHeight": 106,
+    "renderWidth": 178,
+    "renderHeight": 116,
     "inBadge":  { "x": 120, "y": 518, "w": 50, "h": 58 },
     "outBadge": { "x": 176, "y": 518, "w": 52, "h": 58 },
     "animations": {

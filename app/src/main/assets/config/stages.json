@@ -3,134 +3,123 @@
     {
       "id": "stage_4",
       "name": "MISSION 1: FROZEN FOREST",
-      "subtitle": "Destroy the Airborne Fortress",
-      "length": 4400,
+      "subtitle": "3 Areas + Airborne Fortress Boss",
+      "length": 6400,
       "groundY": 486,
       "skyColor": "#7B8F9A",
       "midColor": "#465860",
       "groundColor": "#C5D7E0",
       "bannerImage": "sprites/stages/sel_stage_bg.png",
       "bannerRect": { "x": 0, "y": 0, "w": 320, "h": 160 },
-      "tileMap": "maps/map00",
+      "tileMaps": [ "maps/map00", "maps/map01", "maps/map02", "maps/map03" ],
       "tileSet": "sprites/stages/stage4_chip.png",
       "bgm": "audio/MSOrg2_BGM_Stage4.mid",
+      "bossBgm": "audio/MSOrg2_BGM_Boss.mid",
+      "bossId": "boss_air_fortress",
+      "bossBg": "",
       "layers": [
         { "image": "sprites/stages/stage4_bg00.png", "scrollFactor": 0.2, "srcRect": { "x": 0, "y": 0, "w": 160, "h": 384 } },
         { "image": "sprites/stages/stage4_bg00.png", "scrollFactor": 0.45, "srcRect": { "x": 160, "y": 0, "w": 288, "h": 384 } }
       ],
-      "platforms": [
-        { "x": 540,  "y": 365, "w": 210, "h": 16 },
-        { "x": 1240, "y": 345, "w": 240, "h": 16 },
-        { "x": 2020, "y": 360, "w": 220, "h": 16 },
-        { "x": 2820, "y": 340, "w": 210, "h": 16 }
-      ],
+      "platforms": [],
       "slugSpawns": [
-        { "x": 1020 }
+        { "x": 1100 }
       ],
       "powSpawns": [
-        { "x": 460 },
-        { "x": 1560 },
-        { "x": 2520 },
-        { "x": 3420 }
+        { "x": 520 },
+        { "x": 2100 },
+        { "x": 4100 }
       ],
       "spawns": [
-        { "enemyId": "rebel_soldier",     "x": 620,  "patrolRange": 130 },
-        { "enemyId": "mortar_soldier",    "x": 880,  "patrolRange": 0 },
-        { "enemyId": "rebel_jeep",        "x": 1360, "patrolRange": 150 },
-        { "enemyId": "bazooka_trooper",   "x": 1740, "patrolRange": 120 },
-        { "enemyId": "attack_heli",       "x": 2160, "patrolRange": 180 },
-        { "enemyId": "rebel_soldier",     "x": 2480, "patrolRange": 140 },
-        { "enemyId": "rebel_tank_light",  "x": 2960, "patrolRange": 140 },
-        { "enemyId": "bazooka_trooper",   "x": 3340, "patrolRange": 130 },
-        { "enemyId": "boss_air_fortress", "x": 3960, "patrolRange": 180 }
+        { "enemyId": "rebel_soldier",    "x": 640,  "patrolRange": 130 },
+        { "enemyId": "mortar_soldier",   "x": 1080, "patrolRange": 0 },
+        { "enemyId": "rebel_jeep",       "x": 1620, "patrolRange": 150 },
+        { "enemyId": "bazooka_trooper",  "x": 2250, "patrolRange": 120 },
+        { "enemyId": "attack_heli",      "x": 2860, "patrolRange": 180 },
+        { "enemyId": "rebel_soldier",    "x": 3480, "patrolRange": 140 },
+        { "enemyId": "rebel_tank_light", "x": 4240, "patrolRange": 140 },
+        { "enemyId": "bazooka_trooper",  "x": 4950, "patrolRange": 130 },
+        { "enemyId": "rebel_jeep",       "x": 5650, "patrolRange": 150 }
       ]
     },
     {
       "id": "stage_5",
       "name": "MISSION 2: SUBTERRANEAN BUNKER",
-      "subtitle": "Sink the Iron Landship",
-      "length": 4600,
+      "subtitle": "3 Areas + Iron Landship Boss",
+      "length": 6400,
       "groundY": 486,
       "skyColor": "#141612",
       "midColor": "#26281F",
       "groundColor": "#35372C",
       "bannerImage": "sprites/stages/sel_stage_bg.png",
       "bannerRect": { "x": 0, "y": 160, "w": 320, "h": 160 },
-      "tileMap": "maps/map100",
+      "tileMaps": [ "maps/map100", "maps/map101", "maps/map102", "maps/map103" ],
       "tileSet": "sprites/stages/stage5_chip.png",
       "bgm": "audio/MSOrg2_BGM_Stage5.mid",
+      "bossBgm": "audio/MSOrg2_BGM_Boss.mid",
+      "bossId": "boss_landship",
+      "bossBg": "",
       "layers": [
         { "image": "sprites/stages/stage5_bg00.png", "scrollFactor": 0.35 }
       ],
-      "platforms": [
-        { "x": 640,  "y": 370, "w": 200, "h": 16 },
-        { "x": 1420, "y": 345, "w": 240, "h": 16 },
-        { "x": 2280, "y": 360, "w": 220, "h": 16 },
-        { "x": 3120, "y": 340, "w": 210, "h": 16 }
-      ],
+      "platforms": [],
       "slugSpawns": [
-        { "x": 1180 }
+        { "x": 1250 }
       ],
       "powSpawns": [
-        { "x": 520 },
-        { "x": 1840 },
-        { "x": 2760 },
-        { "x": 3620 }
+        { "x": 560 },
+        { "x": 2300 },
+        { "x": 4400 }
       ],
       "spawns": [
-        { "enemyId": "rebel_soldier",    "x": 660,  "patrolRange": 140 },
-        { "enemyId": "bazooka_trooper",  "x": 1000, "patrolRange": 110 },
-        { "enemyId": "rebel_tank_heavy", "x": 1520, "patrolRange": 130 },
-        { "enemyId": "mortar_soldier",   "x": 1960, "patrolRange": 0 },
-        { "enemyId": "rebel_jeep",       "x": 2380, "patrolRange": 150 },
-        { "enemyId": "attack_heli",      "x": 2820, "patrolRange": 180 },
-        { "enemyId": "rebel_tank_light", "x": 3340, "patrolRange": 130 },
-        { "enemyId": "boss_landship",    "x": 4120, "patrolRange": 140 }
+        { "enemyId": "rebel_soldier",    "x": 680,  "patrolRange": 140 },
+        { "enemyId": "bazooka_trooper",  "x": 1150, "patrolRange": 110 },
+        { "enemyId": "rebel_tank_heavy", "x": 1820, "patrolRange": 130 },
+        { "enemyId": "mortar_soldier",   "x": 2480, "patrolRange": 0 },
+        { "enemyId": "rebel_jeep",       "x": 3180, "patrolRange": 150 },
+        { "enemyId": "attack_heli",      "x": 3860, "patrolRange": 180 },
+        { "enemyId": "rebel_tank_light", "x": 4620, "patrolRange": 130 },
+        { "enemyId": "rebel_tank_heavy", "x": 5520, "patrolRange": 140 }
       ]
     },
     {
       "id": "stage_6",
       "name": "MISSION 3: MARTIAN CITADEL",
-      "subtitle": "Defeat Rootmars in the Final Assault",
-      "length": 4800,
+      "subtitle": "3 Areas + Rootmars Final Boss",
+      "length": 6400,
       "groundY": 486,
       "skyColor": "#282A36",
       "midColor": "#454854",
       "groundColor": "#3A3B42",
       "bannerImage": "sprites/stages/sel_stage_bg.png",
       "bannerRect": { "x": 0, "y": 320, "w": 320, "h": 160 },
-      "tileMap": "maps/map200",
+      "tileMaps": [ "maps/map200", "maps/map201", "maps/map202", "maps/map203" ],
       "tileSet": "sprites/stages/stage6_chip00.png",
       "bgm": "audio/MSOrg2_BGM_Stage6.mid",
+      "bossBgm": "audio/MSOrg2_BGM_LastBoss.mid",
+      "bossId": "boss_rootmars",
+      "bossBg": "sprites/stages/stage6_boss_bg00.png",
       "layers": [
         { "image": "sprites/stages/stage6_bg00.png", "scrollFactor": 0.25 }
       ],
-      "platforms": [
-        { "x": 560,  "y": 360, "w": 200, "h": 16 },
-        { "x": 1240, "y": 335, "w": 220, "h": 16 },
-        { "x": 1980, "y": 360, "w": 220, "h": 16 },
-        { "x": 2820, "y": 335, "w": 220, "h": 16 },
-        { "x": 3560, "y": 355, "w": 200, "h": 16 }
-      ],
+      "platforms": [],
       "slugSpawns": [
-        { "x": 1060 },
-        { "x": 3180 }
+        { "x": 1180 }
       ],
       "powSpawns": [
-        { "x": 460 },
-        { "x": 1540 },
-        { "x": 2560 },
-        { "x": 3640 }
+        { "x": 520 },
+        { "x": 2250 },
+        { "x": 4300 }
       ],
       "spawns": [
-        { "enemyId": "mutant_zombie",    "x": 640,  "patrolRange": 150 },
-        { "enemyId": "bazooka_trooper",  "x": 1020, "patrolRange": 120 },
-        { "enemyId": "mutant_zombie",    "x": 1440, "patrolRange": 160 },
-        { "enemyId": "rebel_tank_heavy", "x": 1920, "patrolRange": 120 },
-        { "enemyId": "attack_heli",      "x": 2420, "patrolRange": 190 },
-        { "enemyId": "mutant_zombie",    "x": 2920, "patrolRange": 160 },
-        { "enemyId": "rebel_tank_light", "x": 3480, "patrolRange": 140 },
-        { "enemyId": "boss_rootmars",    "x": 4320, "patrolRange": 160 }
+        { "enemyId": "mutant_zombie",    "x": 660,  "patrolRange": 150 },
+        { "enemyId": "bazooka_trooper",  "x": 1180, "patrolRange": 120 },
+        { "enemyId": "mutant_zombie",    "x": 1840, "patrolRange": 160 },
+        { "enemyId": "rebel_tank_heavy", "x": 2520, "patrolRange": 120 },
+        { "enemyId": "attack_heli",      "x": 3240, "patrolRange": 190 },
+        { "enemyId": "mutant_zombie",    "x": 3960, "patrolRange": 160 },
+        { "enemyId": "rebel_tank_light", "x": 4760, "patrolRange": 140 },
+        { "enemyId": "rebel_tank_heavy", "x": 5620, "patrolRange": 150 }
       ]
     }
   ]
