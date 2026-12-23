@@ -89,6 +89,10 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private var totalPows = 0
     private var powDropIndex = 0
     private var missionTimeSec = 0f
+    private var currentAreaIndex = 0
+    private var activeAreaLength = 6400f
+    private var areaBannerText = ""
+    private var areaBannerTimer = 0f
 
     // Menu hitboxes
     private val startBtn = RectF(310f, 320f, 650f, 395f)
@@ -215,7 +219,24 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private fun startMission() {
         activeStage = stages[selectedStageIndex]
         val chosenChar = characters[selectedCharIndex]
-        player = PlayerEntity(chosenChar, 120f, activeStage.groundY)
+        player = PlayerEntity(chosenChar, 100f, activeStage.groundY)
+        score = 0
+        rescuedCount = 0
+        totalPows = activeStage.powSpawns.size * 3
+        powDropIndex = 0
+        missionTimeSec = 0f
+        touchControls.reset()
+        loadArea(0)
+        state = ScreenState.PLAYING
+    }
+
+    private fun loadArea(areaIndex: Int) {
+        currentAreaIndex = areaIndex
+        val totalAreas = activeStage.tileMaps.size.coerceAtLeast(1)
+        val isBossArea = (areaIndex == totalAreas - 1) && activeStage.bossId.isNotBlank()
+
+        // Preserve Metal Slug if player is currently riding it!
+        val carriedSlug = player.ridingSlug
         enemies.clear()
         slugs.clear()
         prisoners.clear()
@@ -225,37 +246,92 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         explosions.clear()
         floatingTexts.clear()
         cameraX = 0f
-        score = 0
-        rescuedCount = 0
-        powDropIndex = 0
-        missionTimeSec = 0f
-        touchControls.reset()
 
-        for (slugX in activeStage.slugSpawns) {
-            slugs.add(MetalSlugEntity(specials.metalSlug, slugX, activeStage.groundY))
+        player.x = 100f
+        player.y = activeStage.groundY
+        player.vx = 0f
+        player.vy = 0f
+        if (carriedSlug != null && !carriedSlug.destroyed) {
+            carriedSlug.x = 90f
+            carriedSlug.y = activeStage.groundY
+            carriedSlug.vx = 0f
+            carriedSlug.vy = 0f
+            slugs.add(carriedSlug)
         }
 
-        for (powX in activeStage.powSpawns) {
-            prisoners.add(PrisonerEntity(specials.prisoner, powX, activeStage.groundY))
-        }
-        totalPows = prisoners.size
-
-        for (spawn in activeStage.spawns) {
-            val cfg = enemiesCatalog[spawn.enemyId] ?: continue
-            val baseY = if (cfg.isFlying) activeStage.groundY - cfg.flyHeight else activeStage.groundY
-            enemies.add(
-                EnemyEntity(
-                    config = cfg,
-                    spawnX = spawn.x,
-                    patrolRange = spawn.patrolRange,
-                    x = spawn.x,
-                    y = baseY,
-                    baseY = baseY
+        if (isBossArea) {
+            activeAreaLength = VIRTUAL_W
+            areaBannerText = "WARNING! BOSS ARENA"
+            areaBannerTimer = 2.4f
+            if (activeStage.bossBgm.isNotBlank()) {
+                soundManager.playBgm(activeStage.bossBgm, loop = true)
+            }
+            // Spawn a fresh Metal Slug in the Boss Arena if player isn't already riding one
+            if (carriedSlug == null) {
+                slugs.add(MetalSlugEntity(specials.metalSlug, 210f, activeStage.groundY))
+            }
+            val bossCfg = enemiesCatalog[activeStage.bossId]
+            if (bossCfg != null) {
+                val baseY = if (bossCfg.isFlying) activeStage.groundY - bossCfg.flyHeight else activeStage.groundY
+                val bossX = (VIRTUAL_W - bossCfg.renderWidth - 36f).coerceAtLeast(520f)
+                enemies.add(
+                    EnemyEntity(
+                        config = bossCfg,
+                        spawnX = bossX,
+                        patrolRange = 140f,
+                        x = bossX,
+                        y = baseY,
+                        baseY = baseY
+                    )
                 )
-            )
+            }
+        } else {
+            // Compute exact pixel length from the decoded tilemap (169 active cols * tileDrawSize)
+            val mapPath = activeStage.tileMaps.getOrNull(areaIndex) ?: ""
+            val mapData = tileMapRenderer.loadMap(mapPath)
+            val tileDrawSize = VIRTUAL_H / 14f
+            activeAreaLength = if (mapData != null) {
+                ((mapData.widthTiles - 2).coerceAtLeast(24) * tileDrawSize)
+            } else {
+                activeStage.length
+            }
+
+            areaBannerText = "AREA ${areaIndex + 1} / ${totalAreas - 1}"
+            areaBannerTimer = 2.0f
+            if (areaIndex == 0) {
+                soundManager.playBgm(activeStage.bgm, loop = true)
+            }
+
+            if (carriedSlug == null) {
+                for (slugX in activeStage.slugSpawns) {
+                    if (slugX < activeAreaLength - 300f) {
+                        slugs.add(MetalSlugEntity(specials.metalSlug, slugX, activeStage.groundY))
+                    }
+                }
+            }
+
+            for (powX in activeStage.powSpawns) {
+                if (powX < activeAreaLength - 200f) {
+                    prisoners.add(PrisonerEntity(specials.prisoner, powX, activeStage.groundY))
+                }
+            }
+
+            for (spawn in activeStage.spawns) {
+                if (spawn.x >= activeAreaLength - 180f) continue
+                val cfg = enemiesCatalog[spawn.enemyId] ?: continue
+                val baseY = if (cfg.isFlying) activeStage.groundY - cfg.flyHeight else activeStage.groundY
+                enemies.add(
+                    EnemyEntity(
+                        config = cfg,
+                        spawnX = spawn.x,
+                        patrolRange = spawn.patrolRange,
+                        x = spawn.x,
+                        y = baseY,
+                        baseY = baseY
+                    )
+                )
+            }
         }
-        state = ScreenState.PLAYING
-        soundManager.playBgm(activeStage.bgm, loop = true)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -357,6 +433,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         }
 
         missionTimeSec += dt
+        if (areaBannerTimer > 0f) areaBannerTimer -= dt
         val nowMs = System.currentTimeMillis()
 
         // Handle Metal Slug board / eject
@@ -386,22 +463,33 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         updateExplosions(dt)
         updateFloatingTexts(dt)
 
-        // Smooth camera follow clamped to stage bounds
+        // Smooth camera follow clamped to current area bounds
         val focusX = player.ridingSlug?.x ?: player.x
-        val targetCam = (focusX - VIRTUAL_W * 0.30f).coerceIn(0f, max(0f, activeStage.length - VIRTUAL_W))
+        val targetCam = (focusX - VIRTUAL_W * 0.30f).coerceIn(0f, max(0f, activeAreaLength - VIRTUAL_W))
         cameraX += (targetCam - cameraX) * min(1f, dt * 8f)
 
-        // Check mission clear: boss defeated (or reached end if no boss)
-        val hasBoss = activeStage.spawns.any { enemiesCatalog[it.enemyId]?.isBoss == true }
-        val bossAlive = enemies.any { !it.isDead && it.config.isBoss }
-        if ((hasBoss && !bossAlive && focusX > activeStage.length - 1050f) ||
-            (!hasBoss && focusX >= activeStage.length - 160f)
-        ) {
+        val totalAreas = activeStage.tileMaps.size.coerceAtLeast(1)
+        val isBossArea = (currentAreaIndex == totalAreas - 1) && activeStage.bossId.isNotBlank()
+
+        if (player.isDead) {
             touchControls.reset()
-            state = ScreenState.STAGE_CLEAR
-        } else if (player.isDead) {
-            touchControls.reset()
+            soundManager.playBgm("audio/MSOrg1_JIN_GameOver.mid", loop = false)
             state = ScreenState.GAME_OVER
+        } else if (isBossArea) {
+            val bossAlive = enemies.any { !it.isDead && it.config.isBoss }
+            if (!bossAlive && explosions.isEmpty()) {
+                touchControls.reset()
+                soundManager.playBgm("audio/MSOrg1_JIN_StgClear.mid", loop = false)
+                state = ScreenState.STAGE_CLEAR
+            }
+        } else if (focusX >= activeAreaLength - 150f) {
+            if (currentAreaIndex + 1 < totalAreas) {
+                loadArea(currentAreaIndex + 1)
+            } else {
+                touchControls.reset()
+                soundManager.playBgm("audio/MSOrg1_JIN_StgClear.mid", loop = false)
+                state = ScreenState.STAGE_CLEAR
+            }
         }
     }
 
@@ -444,7 +532,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             }
 
             slug.vy += GRAVITY * dt
-            slug.x = (slug.x + slug.vx * dt).coerceIn(0f, activeStage.length - slug.config.renderWidth)
+            slug.x = (slug.x + slug.vx * dt).coerceIn(0f, activeAreaLength - slug.config.renderWidth)
             slug.y += slug.vy * dt
             if (slug.y >= activeStage.groundY) {
                 slug.y = activeStage.groundY
@@ -523,7 +611,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
         val prevY = player.y
         player.vy += GRAVITY * dt
-        player.x = (player.x + player.vx * dt).coerceIn(0f, activeStage.length - player.config.renderWidth)
+        player.x = (player.x + player.vx * dt).coerceIn(0f, activeAreaLength - player.config.renderWidth)
         player.y += player.vy * dt
         player.onGround = false
 
@@ -1489,14 +1577,24 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             }
         }
 
-        // Flash classic GO! arrow when screen is clear of enemies and more stage remains
+        // Flash classic GO! arrow when screen is clear of enemies and more area remains
         val anyEnemyOnScreen = enemies.any { !it.isDead && it.x > cameraX - 40f && it.x < cameraX + VIRTUAL_W + 80f }
-        if (!anyEnemyOnScreen && cameraX < activeStage.length - VIRTUAL_W - 80f && ((missionTimeSec * 4f).toInt() % 2 == 0)) {
+        if (!anyEnemyOnScreen && cameraX < activeAreaLength - VIRTUAL_W - 80f && ((missionTimeSec * 4f).toInt() % 2 == 0)) {
             val goRect = fx.goBadge
             val exSheet = spriteManager.getBitmap(fx.explosionSheet)
             if (goRect != null && exSheet != null) {
                 canvas.drawBitmap(exSheet, goRect.toRect(), RectF(VIRTUAL_W - 104f, 128f, VIRTUAL_W - 24f, 208f), pixelPaint)
             }
+        }
+
+        // Draw AREA / BOSS transition banner
+        if (areaBannerTimer > 0f && areaBannerText.isNotBlank()) {
+            rectPaint.color = Color.argb(175, 0, 0, 0)
+            canvas.drawRect(0f, VIRTUAL_H * 0.38f, VIRTUAL_W, VIRTUAL_H * 0.56f, rectPaint)
+            textPaint.textAlign = Paint.Align.CENTER
+            textPaint.color = if (areaBannerText.contains("BOSS")) Color.parseColor("#FF5252") else Color.parseColor("#FDD835")
+            textPaint.textSize = 44f
+            canvas.drawText(areaBannerText, VIRTUAL_W / 2f, VIRTUAL_H * 0.50f, textPaint)
         }
 
         // Draw floating reward texts
@@ -1518,25 +1616,37 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         bgPaint.color = activeStage.skyColor
         canvas.drawRect(0f, 0f, VIRTUAL_W, VIRTUAL_H, bgPaint)
 
-        for (layer in activeStage.layers) {
-            val bmp = spriteManager.getBitmap(layer.image) ?: continue
-            val src = layer.srcRect?.toRect() ?: Rect(0, 0, bmp.width, bmp.height)
-            val srcW = src.width().coerceAtLeast(1)
-            val srcH = src.height().coerceAtLeast(1)
-            val scale = VIRTUAL_H / srcH.toFloat()
-            val tileW = srcW * scale
-            val offset = -((cameraX * layer.scrollFactor) % tileW)
-            var x = offset
-            while (x < VIRTUAL_W) {
-                canvas.drawBitmap(bmp, src, RectF(x, 0f, x + tileW, VIRTUAL_H), pixelPaint)
-                x += tileW
+        val totalAreas = activeStage.tileMaps.size.coerceAtLeast(1)
+        val isBossArea = (currentAreaIndex == totalAreas - 1) && activeStage.bossBg.isNotBlank()
+
+        if (isBossArea) {
+            val bossBgBmp = spriteManager.getBitmap(activeStage.bossBg)
+            if (bossBgBmp != null) {
+                val src = Rect(0, 0, bossBgBmp.width, bossBgBmp.height)
+                canvas.drawBitmap(bossBgBmp, src, RectF(0f, 0f, VIRTUAL_W, VIRTUAL_H), pixelPaint)
+            }
+        } else {
+            for (layer in activeStage.layers) {
+                val bmp = spriteManager.getBitmap(layer.image) ?: continue
+                val src = layer.srcRect?.toRect() ?: Rect(0, 0, bmp.width, bmp.height)
+                val srcW = src.width().coerceAtLeast(1)
+                val srcH = src.height().coerceAtLeast(1)
+                val scale = VIRTUAL_H / srcH.toFloat()
+                val tileW = srcW * scale
+                val offset = -((cameraX * layer.scrollFactor) % tileW)
+                var x = offset
+                while (x < VIRTUAL_W) {
+                    canvas.drawBitmap(bmp, src, RectF(x, 0f, x + tileW, VIRTUAL_H), pixelPaint)
+                    x += tileW
+                }
             }
         }
 
-        // Render the authentic decoded Metal Slug tilemap (map00 / map100 / map200 + stage*_chip.png)
+        // Render the active area's decoded Metal Slug tilemap (Part 1, Part 2, Part 3, or Part 4 Boss Arena)
+        val activeMapPath = activeStage.tileMaps.getOrNull(currentAreaIndex) ?: ""
         val drewTileMap = tileMapRenderer.draw(
             canvas = canvas,
-            mapAssetPath = activeStage.tileMap,
+            mapAssetPath = activeMapPath,
             tileSetAssetPath = activeStage.tileSet,
             cameraX = cameraX,
             virtualW = VIRTUAL_W,
@@ -1557,10 +1667,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         rectPaint.color = Color.argb(170, 0, 0, 0)
         canvas.drawRoundRect(RectF(14f, 12f, 395f, 12f + hudH), 10f, 10f, rectPaint)
 
+        val areaLabel = if (currentAreaIndex >= activeStage.tileMaps.size - 1) "BOSS" else "AREA ${currentAreaIndex + 1}/3"
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = Color.parseColor("#FDD835")
-        textPaint.textSize = 17f
-        canvas.drawText("${player.config.name}   SCORE: $score", 24f, 34f, textPaint)
+        textPaint.textSize = 16f
+        canvas.drawText("${player.config.name}  $areaLabel  SCORE:$score", 24f, 34f, textPaint)
 
         // Player HP bar
         val hpRatio = (player.hp.toFloat() / player.config.maxHp).coerceIn(0f, 1f)

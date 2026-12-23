@@ -149,6 +149,17 @@ class GameConfigLoader(private val context: Context) {
                 }
             }
 
+            val tileMaps = mutableListOf<String>()
+            val tmArr = obj.optJSONArray("tileMaps")
+            if (tmArr != null) {
+                for (j in 0 until tmArr.length()) {
+                    tileMaps.add(tmArr.getString(j))
+                }
+            } else {
+                val single = obj.optString("tileMap", "")
+                if (single.isNotBlank()) tileMaps.add(single)
+            }
+
             list.add(
                 StageConfig(
                     id = obj.getString("id"),
@@ -161,9 +172,12 @@ class GameConfigLoader(private val context: Context) {
                     groundColor = parseHexColor(obj.optString("groundColor", "#3E5641")),
                     bannerImage = obj.optString("bannerImage", ""),
                     bannerRect = parseFrameRect(obj.optJSONObject("bannerRect")),
-                    tileMap = obj.optString("tileMap", ""),
+                    tileMaps = tileMaps,
                     tileSet = obj.optString("tileSet", ""),
                     bgm = obj.optString("bgm", ""),
+                    bossBgm = obj.optString("bossBgm", ""),
+                    bossId = obj.optString("bossId", ""),
+                    bossBg = obj.optString("bossBg", ""),
                     layers = layers,
                     platforms = platforms,
                     slugSpawns = slugSpawns,
